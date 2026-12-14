@@ -1,179 +1,50 @@
 (() => {
-  "use strict";
-
-  const puzzle = {
-    prompt: "Name something you might find in the ocean.",
-    answers: [
-      { accepted: ["coelacanth", "coelacanth fish"], display: "Coelacanth", note: "A living fossil, hidden in the deep." },
-      { accepted: ["shipwreck", "wreck"], display: "Shipwreck", note: "Lost history beneath the waves." },
-      { accepted: ["jellyfish", "jelly fish"], display: "Jellyfish", note: "Beautiful, drifting, and a little mysterious." },
-      { accepted: ["octopus"], display: "Octopus", note: "An eight-armed master of disguise." },
-      { accepted: ["coral", "coral reef"], display: "Coral", note: "A whole ecosystem in technicolor." },
-      { accepted: ["seashell", "shell", "sea shell"], display: "Seashell", note: "A little souvenir from the shore." },
-      { accepted: ["fish"], display: "Fish", note: "Classic. There are a lot of them." }
-    ]
-  };
-  const storageKey = "krillion-daily-v1";
-  const normalized = (text) => text.trim().toLocaleLowerCase().replace(/[^a-z0-9 ]/g, "").replace(/\s+/g, " ");
-  const dateId = new Date().toISOString().slice(0, 10);
-  const date = new Date(`${dateId}T12:00:00Z`);
-  const puzzleNumber = Math.floor((Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()) - Date.UTC(2026, 0, 1)) / 86400000) + 1;
-  const dateDisplay = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" }).format(date);
-  const dateNode = document.querySelector("#puzzle-date");
-  const numberNode = document.querySelector("#puzzle-number");
-  const countNode = document.querySelector("#found-count");
-  const feedback = document.querySelector("#feedback");
-  const input = document.querySelector("#guess-input");
-  const form = document.querySelector("#guess-form");
-  const giveUp = document.querySelector("#give-up");
-  const modal = document.querySelector("#modal");
-  const modalContent = document.querySelector("#modal-content");
-  const modalTitle = document.querySelector("#modal-title");
-  const modalKicker = document.querySelector("#modal-kicker");
-  let state = loadState();
-
-  dateNode.textContent = dateDisplay.toUpperCase();
-  numberNode.textContent = String(Math.max(1, puzzleNumber)).padStart(3, "0");
-  document.querySelector("#prompt-title").textContent = puzzle.prompt;
-
-  function loadState() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) || "null");
-      if (saved && saved.date === dateId && Array.isArray(saved.found)) {
-        return { date: dateId, found: saved.found.filter((index) => Number.isInteger(index) && index >= 0 && index < puzzle.answers.length), finished: Boolean(saved.finished) };
-      }
-    } catch (error) {
-      console.warn("Could not restore today's game state.", error);
-    }
-    return { date: dateId, found: [], finished: false };
-  }
-
-  function saveState() {
-    try {
-      localStorage.setItem(storageKey, JSON.stringify(state));
-    } catch (error) {
-      console.warn("Could not save today's game state.", error);
-    }
-  }
-
-  function setFeedback(message, kind = "") {
-    feedback.textContent = message;
-    feedback.className = `feedback${kind ? ` ${kind}` : ""}`;
-  }
-
-  function render() {
-    countNode.textContent = String(state.found.length);
-    puzzle.answers.forEach((answer, index) => {
-      const row = document.querySelector(`[data-tier="${index + 1}"]`);
-      const isFound = state.found.includes(index);
-      row.classList.toggle("revealed", isFound);
-      document.querySelector(`#answer-${index + 1}`).textContent = isFound || state.finished ? answer.display : "???";
-      row.querySelector(".tier-status").textContent = isFound ? "✓" : state.finished ? "·" : "○";
-      row.setAttribute("aria-label", `${answer.display}, ${isFound ? "found" : state.finished ? "missed" : "not found"}`);
-    });
-    input.disabled = state.finished;
-    form.querySelector("button").disabled = state.finished;
-    giveUp.disabled = state.finished;
-    if (state.finished) {
-      giveUp.innerHTML = "Dive complete <span aria-hidden=\"true\">✓</span>";
-      input.placeholder = "Come back tomorrow for a new dive";
-      setFeedback(`${state.found.length} of 7 found. A new dive awaits tomorrow.`);
-    }
-  }
-
-  function submitGuess(event) {
-    event.preventDefault();
-    if (state.finished) return;
-    const guess = normalized(input.value);
-    if (!guess) return;
-
-    const answerIndex = puzzle.answers.findIndex((answer, index) => !state.found.includes(index) && answer.accepted.some((item) => normalized(item) === guess));
-    if (answerIndex < 0) {
-      const alreadyFound = puzzle.answers.some((answer, index) => state.found.includes(index) && answer.accepted.some((item) => normalized(item) === guess));
-      setFeedback(alreadyFound ? "You already found that one. Try another answer!" : "Not quite. Think of something else in the ocean.", "error");
-      input.select();
-      return;
-    }
-
-    state.found.push(answerIndex);
-    state.found.sort((a, b) => a - b);
-    if (state.found.length === puzzle.answers.length) state.finished = true;
-    saveState();
-    render();
-    if (state.finished) {
-      setFeedback("All seven found! You've reached the ocean floor.", "success");
-      celebrate();
-    } else {
-      setFeedback(puzzle.answers[answerIndex].note, "success");
-    }
-    input.value = "";
-    if (!state.finished) input.focus();
-  }
-
-  function finishEarly() {
-    if (state.finished) return;
-    const missing = puzzle.answers.length - state.found.length;
-    if (missing > 0 && !window.confirm(`Surface now? ${missing} ${missing === 1 ? "answer" : "answers"} will stay hidden.`)) return;
-    state.finished = true;
-    saveState();
-    render();
-    showResults();
-  }
-
-  function showResults() {
-    modalTitle.textContent = "Dive complete";
-    modalKicker.textContent = "YOUR DAILY DIVE";
-    modalContent.innerHTML = `<p>You uncovered <strong>${state.found.length} of 7</strong> answers today.</p><div class="stats-grid"><div><strong>${state.found.length}</strong><span>FOUND</span></div><div><strong>${state.found.length === 7 ? "A+" : `${Math.round(state.found.length / 7 * 100)}%`}</strong><span>DIVE SCORE</span></div><div><strong>1</strong><span>DAY STREAK</span></div></div><p>Come back tomorrow for a brand new question.</p>`;
-    openModal();
-  }
-
-  function showHelp() {
-    modalTitle.textContent = "How to play";
-    modalKicker.textContent = "THE LOWDOWN";
-    modalContent.innerHTML = "<p>Each day brings one question and <strong>seven answers</strong>, ranked from the most unexpected to the most obvious.</p><p>Type an answer and hit enter. A match reveals its spot in the dive. Can you uncover the one-in-a-krillion answer?</p><p>Your progress stays on this device. A fresh puzzle arrives each day.</p>";
-    openModal();
-  }
-
-  function showStats() {
-    modalTitle.textContent = "Your stats";
-    modalKicker.textContent = "KEEP DIVING";
-    const completed = state.finished ? 1 : 0;
-    modalContent.innerHTML = `<div class="stats-grid"><div><strong>${completed}</strong><span>PUZZLES PLAYED</span></div><div><strong>${state.found.length}</strong><span>ANSWERS FOUND</span></div><div><strong>${state.finished && state.found.length === 7 ? 1 : 0}</strong><span>PERFECT DIVES</span></div></div><p>Your stats live here on this device.</p>`;
-    openModal();
-  }
-
-  function openModal() {
-    if (typeof modal.showModal === "function") modal.showModal();
-    else modal.setAttribute("open", "");
-  }
-
-  function closeModal() {
-    if (typeof modal.close === "function") modal.close();
-    else modal.removeAttribute("open");
-  }
-
-  function celebrate() {
-    const layer = document.querySelector("#confetti-layer");
-    const colors = ["#4c936c", "#d4b36d", "#78a7a5", "#9d84be", "#77ae81"];
-    for (let i = 0; i < 42; i += 1) {
-      const piece = document.createElement("i");
-      piece.className = "confetti";
-      piece.style.left = `${Math.random() * 100}%`;
-      piece.style.animationDelay = `${Math.random() * 0.6}s`;
-      piece.style.setProperty("--confetti", colors[i % colors.length]);
-      layer.append(piece);
-      window.setTimeout(() => piece.remove(), 2600);
-    }
-  }
-
-  form.addEventListener("submit", submitGuess);
-  giveUp.addEventListener("click", finishEarly);
-  document.querySelector("#help-button").addEventListener("click", showHelp);
-  document.querySelector("#stats-button").addEventListener("click", showStats);
-  document.querySelector("#modal-close").addEventListener("click", closeModal);
-  document.querySelector("#modal-done").addEventListener("click", closeModal);
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) closeModal();
-  });
-  render();
+"use strict";
+const puzzles = [
+ {prompt:"Name something you might find in the ocean.",answers:[
+  {name:"Coelacanth",aliases:["coelacanth fish"],hint:"A rare fish once thought extinct."},{name:"Shipwreck",aliases:["wreck","sunken ship"],hint:"A lost vessel resting below the waves."},{name:"Jellyfish",aliases:["jelly fish"],hint:"A drifting creature with no bones."},{name:"Octopus",aliases:[],hint:"An eight-armed problem solver."},{name:"Coral",aliases:["coral reef"],hint:"Tiny animals build these colorful structures."},{name:"Seashell",aliases:["shell","sea shell"],hint:"A keepsake left by the tide."},{name:"Fish",aliases:[],hint:"A very common ocean resident."}
+ ]},
+ {prompt:"Name something you would pack for a camping trip.",answers:[
+  {name:"Satellite phone",aliases:["sat phone"],hint:"Useful far beyond cell service."},{name:"Water filter",aliases:["filter"],hint:"Makes a natural water source safer to drink."},{name:"Binoculars",aliases:["binocular"],hint:"Bring distant wildlife a little closer."},{name:"Compass",aliases:[],hint:"Points you in the right direction."},{name:"Sleeping bag",aliases:["sleeping bags"],hint:"A portable bed for the outdoors."},{name:"Flashlight",aliases:["torch"],hint:"A beam of light after sunset."},{name:"Tent",aliases:[],hint:"Your home away from home."}
+ ]},
+ {prompt:"Name something you might see in the night sky.",answers:[
+  {name:"Quasar",aliases:[],hint:"An incredibly bright active galactic core."},{name:"Aurora",aliases:["northern lights","southern lights"],hint:"Shimmering curtains near Earth's poles."},{name:"Comet",aliases:[],hint:"An icy visitor with a glowing tail."},{name:"Saturn",aliases:[],hint:"A planet famous for its rings."},{name:"Meteor",aliases:["shooting star"],hint:"A streak of light across the sky."},{name:"Moon",aliases:[],hint:"Earth's natural satellite."},{name:"Star",aliases:["stars"],hint:"A point of light in the darkness."}
+ ]},
+ {prompt:"Name something you might find in a kitchen.",answers:[
+  {name:"Mandoline",aliases:["mandolin slicer"],hint:"A precise slicing tool."},{name:"Mortar and pestle",aliases:["mortar","pestle"],hint:"Crushes spices by hand."},{name:"Colander",aliases:["strainer"],hint:"Drains water from pasta."},{name:"Whisk",aliases:[],hint:"Adds air to a mixture."},{name:"Measuring cup",aliases:["measuring cups"],hint:"Helps recipes stay consistent."},{name:"Spatula",aliases:[],hint:"Flips, folds, and scrapes."},{name:"Spoon",aliases:["spoons"],hint:"A familiar eating utensil."}
+ ]},
+ {prompt:"Name an animal that can fly.",answers:[
+  {name:"Flying fox",aliases:["fruit bat"],hint:"A large fruit-eating bat."},{name:"Albatross",aliases:[],hint:"A seabird built for long-distance gliding."},{name:"Pterosaur",aliases:["pterodactyl"],hint:"A flying reptile from prehistoric times."},{name:"Hummingbird",aliases:[],hint:"A tiny bird that can hover."},{name:"Owl",aliases:["owls"],hint:"A mostly nocturnal bird of prey."},{name:"Pigeon",aliases:["dove"],hint:"A familiar city bird."},{name:"Butterfly",aliases:["butterflies"],hint:"An insect with colorful wings."}
+ ]}
+];
+const DAY=86400000, epoch=Date.UTC(2026,0,1);
+const localDate=new Date(), dateKey=[localDate.getFullYear(),String(localDate.getMonth()+1).padStart(2,"0"),String(localDate.getDate()).padStart(2,"0")].join("-");
+const dayNumber=Math.max(1,Math.floor((Date.UTC(localDate.getFullYear(),localDate.getMonth(),localDate.getDate())-epoch)/DAY)+1);
+const puzzle=puzzles[(dayNumber-1)%puzzles.length], storageKey="krillion-v2";
+const $=s=>document.querySelector(s), normalized=s=>s.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").trim().replace(/\s+/g," ");
+let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}")||{}}catch{}
+const old=saved.daily&&saved.daily.date===dateKey?saved.daily:{date:dateKey,found:[],finished:false};
+const state={found:Array.isArray(old.found)?old.found.filter(n=>Number.isInteger(n)&&n>=0&&n<7):[],finished:Boolean(old.finished)};
+const stats={played:Number(saved.played)||0,perfect:Number(saved.perfect)||0,streak:Number(saved.streak)||0,lastDate:saved.lastDate||"",best:Number(saved.best)||0};
+$("#today").textContent=new Intl.DateTimeFormat(undefined,{month:"long",day:"numeric",year:"numeric"}).format(localDate).toUpperCase();
+$("#puzzle-id").textContent=String(dayNumber).padStart(3,"0");$("#question").textContent=puzzle.prompt;
+function persist(){try{localStorage.setItem(storageKey,JSON.stringify({daily:{date:dateKey,...state},...stats}))}catch{}}
+function message(text,type=""){const node=$("#message");node.textContent=text;node.className="message"+(type?" "+type:"")}
+function render(){
+ $("#count").textContent=state.found.length;
+ puzzle.answers.forEach((a,i)=>{const row=$(".answer-row:nth-child("+(i+1)+")"),found=state.found.includes(i),answer=row.querySelector(".answer");row.classList.toggle("found",found);answer.textContent=found||state.finished?a.name:"••••••••";row.querySelector(".mark").textContent=found?"✓":state.finished?"—":"○";row.setAttribute("aria-label",a.name+(found?", found":state.finished?", revealed":", hidden"))});
+ $("#guess").disabled=state.finished;$("#guess-form button").disabled=state.finished;$("#give-up").disabled=state.finished;
+ if(state.finished){$("#guess").placeholder="Come back tomorrow for a new dive";$("#give-up").innerHTML="Dive complete ✓"}
+}
+function finish(){if(state.finished)return;state.finished=true;stats.played+=1;if(state.found.length===7)stats.perfect+=1;if(stats.lastDate!==dateKey){const yesterday=new Date(localDate);yesterday.setDate(yesterday.getDate()-1);const y=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,"0"),String(yesterday.getDate()).padStart(2,"0")].join("-");stats.streak=stats.lastDate===y?stats.streak+1:1;stats.lastDate=dateKey}stats.best=Math.max(stats.best,state.found.length);persist();render();showResults()}
+$("#guess-form").addEventListener("submit",e=>{e.preventDefault();if(state.finished)return;const guess=normalized($("#guess").value);if(!guess)return;const index=puzzle.answers.findIndex((a,i)=>!state.found.includes(i)&&[a.name,...a.aliases].some(x=>normalized(x)===guess));if(index<0){const duplicate=puzzle.answers.some((a,i)=>state.found.includes(i)&&[a.name,...a.aliases].some(x=>normalized(x)===guess));message(duplicate?"You already found that answer. Go deeper!":"Not in the list. Try another idea.","error");$("#guess").select();return}state.found.push(index);state.found.sort((a,b)=>a-b);persist();render();message(puzzle.answers[index].hint,"success");$("#guess").value="";if(state.found.length===7){message("Perfect dive! You found all seven.","success");finish()}else $("#guess").focus()});
+$("#give-up").addEventListener("click",()=>{if(state.finished)return;if(confirm("Surface now? The remaining answers will be revealed."))finish()});
+const modal=$("#modal");function openModal(){if(modal.showModal)modal.showModal();else modal.setAttribute("open","")}
+function closeModal(){if(modal.close)modal.close();else modal.removeAttribute("open")}
+$("#help").addEventListener("click",()=>{$("#modal-kicker").textContent="THE LOWDOWN";$("#modal-title").textContent="How to play";$("#modal-body").innerHTML="<p>Each day has one question and <strong>seven accepted answers</strong>, ranked from rarest to most familiar.</p><p>Type an answer and press enter. Correct answers reveal their place in the list. Find all seven for a perfect dive.</p><p>Your progress is saved on this device. A new question rotates in every day.</p>";openModal()});
+function showResults(){$("#modal-kicker").textContent="TODAY'S DIVE";$("#modal-title").textContent="Dive complete";const pct=Math.round(state.found.length/7*100);$("#modal-body").innerHTML='<p>You found <strong>'+state.found.length+' of 7</strong> answers.</p><div class="stats-grid"><div><strong>'+state.found.length+'/7</strong><span>FOUND</span></div><div><strong>'+pct+'%</strong><span>SCORE</span></div><div><strong>'+stats.streak+'</strong><span>DAY STREAK</span></div></div><p>Come back tomorrow for another challenge.</p><button class="primary" id="share-result" type="button">Share your result ↗</button>';$("#share-result").addEventListener("click",share);openModal()}
+$("#stats").addEventListener("click",()=>{$("#modal-kicker").textContent="KEEP DIVING";$("#modal-title").textContent="Your stats";$("#modal-body").innerHTML='<div class="stats-grid"><div><strong>'+stats.played+'</strong><span>PUZZLES PLAYED</span></div><div><strong>'+stats.streak+'</strong><span>DAY STREAK</span></div><div><strong>'+stats.perfect+'</strong><span>PERFECT DIVES</span></div></div><p>Your stats are stored locally in this browser.</p>';openModal()});
+async function share(){const text="Krillion #"+dayNumber+"\n"+state.found.length+"/7 answers found\n"+(state.found.length===7?"🟩 Perfect dive!":"🌊 Still exploring…")+"\nCan you go deeper?";try{if(navigator.share)await navigator.share({title:"My Krillion dive",text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);message("Result copied to clipboard!","success")}}catch{}}
+$("#close").addEventListener("click",closeModal);$("#modal-done").addEventListener("click",closeModal);modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
+if(state.finished)message(state.found.length+" of 7 found. A new dive awaits tomorrow.");render();
 })();

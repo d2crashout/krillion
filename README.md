@@ -1,13 +1,24 @@
-# Krillion — Daily Dive
+# Krillion — Daily Deep Dive
 
-A lightweight static daily trivia game inspired by rarity-ranked answer games. It runs in the browser, saves the current puzzle locally, and has no build step or backend.
+Krillion is a self-contained daily answer-finding game. Each day, solve one prompt by finding seven accepted answers ranked from rarest to most familiar.
 
 ## Run locally
 
-Open `index.html` in a browser, or serve this folder with any static file server.
+Open `index.html` directly, or serve this directory with any static web server. There is no package manager, build step, API, or backend.
 
-## Deploy on GitHub Pages
+## Deploy with GitHub Pages
 
-Push this folder's contents to the `main` branch of a GitHub repository. In **Settings → Pages**, set the source to **GitHub Actions**. The static files are ready to publish without a build step.
+1. Open **Settings → Pages** in this repository.
+2. Set **Build and deployment → Source** to **GitHub Actions**.
+3. Push to `main`. The included workflow publishes the static site automatically.
+4. Your site will appear at `https://d2crashout.github.io/krillion/` after the workflow completes.
 
-The game stores progress in the browser's local storage. The sample puzzle and answer list live in `game.js` and can be edited there.
+## Customize
+
+Edit the `puzzles` array near the top of `game.js`. Each puzzle has a prompt and seven answers. Add accepted alternate spellings in each answer's `aliases` array. The daily puzzle rotates through the array by date.
+
+Progress and stats are stored in browser local storage. Clearing browser storage resets them.
+
+## Tech
+
+Plain HTML, CSS, and JavaScript. No external runtime dependencies (Google Fonts are optional; system fallbacks are included).
