@@ -1,24 +1,22 @@
-# Krillion — Daily Deep Dive
+# Krillion — Independent Daily Dive
 
-Krillion is a self-contained daily answer-finding game. Each day, solve one prompt by finding seven accepted answers ranked from rarest to most familiar.
+A GitHub Pages-friendly, browser-only rare-answer trivia game inspired by the broad gameplay idea of daily ocean-diving trivia. It is an independent fan-made project, not affiliated with krillion.io.
 
-## Run locally
+## Play
+Open the deployed GitHub Pages URL or open `index.html` locally. No build step, server, database, API key, or account is required.
 
-Open `index.html` directly, or serve this directory with any static web server. There is no package manager, build step, API, or backend.
+## Gameplay
+- Seven open-ended prompts per dive
+- 25 seconds per prompt
+- One answer per prompt, with pass and timeout
+- Six sample rarity tiers: Plankton (10), Too Clever (15), Schooler (30), Rare (60), Deep Cut (85), One in a Krillion (100)
+- Each point adds 10 metres to your depth
+- Results, shareable score line, practice mode, and local logbook
 
-## Deploy with GitHub Pages
+## Important limitations
+This Pages edition uses a small, hand-authored sample answer bank and fixed sample tiers. It does not connect to the original game's live answer judging, crowd rarity data, account system, multiplayer, archive, or official prompt bank. A correct answer absent from the sample bank may not be accepted. Daily sets rotate from the included sample pack.
 
-1. Open **Settings → Pages** in this repository.
-2. Set **Build and deployment → Source** to **GitHub Actions**.
-3. Push to `main`. The included workflow publishes the static site automatically.
-4. Your site will appear at `https://d2crashout.github.io/krillion/` after the workflow completes.
+All interface code and CSS scenery in this repository are independently written. The game does not use the original site's code, pixel art, fonts, or prompt bank.
 
-## Customize
-
-Edit the `puzzles` array near the top of `game.js`. Each puzzle has a prompt and seven answers. Add accepted alternate spellings in each answer's `aliases` array. The daily puzzle rotates through the array by date.
-
-Progress and stats are stored in browser local storage. Clearing browser storage resets them.
-
-## Tech
-
-Plain HTML, CSS, and JavaScript. No external runtime dependencies (Google Fonts are optional; system fallbacks are included).
+## Deploy
+The included GitHub Actions workflow publishes the repository root to GitHub Pages on pushes to `main`. In repository Settings → Pages, choose **GitHub Actions** as the source.

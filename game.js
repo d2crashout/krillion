@@ -1,50 +1,56 @@
-(() => {
-"use strict";
-const puzzles = [
- {prompt:"Name something you might find in the ocean.",answers:[
-  {name:"Coelacanth",aliases:["coelacanth fish"],hint:"A rare fish once thought extinct."},{name:"Shipwreck",aliases:["wreck","sunken ship"],hint:"A lost vessel resting below the waves."},{name:"Jellyfish",aliases:["jelly fish"],hint:"A drifting creature with no bones."},{name:"Octopus",aliases:[],hint:"An eight-armed problem solver."},{name:"Coral",aliases:["coral reef"],hint:"Tiny animals build these colorful structures."},{name:"Seashell",aliases:["shell","sea shell"],hint:"A keepsake left by the tide."},{name:"Fish",aliases:[],hint:"A very common ocean resident."}
- ]},
- {prompt:"Name something you would pack for a camping trip.",answers:[
-  {name:"Satellite phone",aliases:["sat phone"],hint:"Useful far beyond cell service."},{name:"Water filter",aliases:["filter"],hint:"Makes a natural water source safer to drink."},{name:"Binoculars",aliases:["binocular"],hint:"Bring distant wildlife a little closer."},{name:"Compass",aliases:[],hint:"Points you in the right direction."},{name:"Sleeping bag",aliases:["sleeping bags"],hint:"A portable bed for the outdoors."},{name:"Flashlight",aliases:["torch"],hint:"A beam of light after sunset."},{name:"Tent",aliases:[],hint:"Your home away from home."}
- ]},
- {prompt:"Name something you might see in the night sky.",answers:[
-  {name:"Quasar",aliases:[],hint:"An incredibly bright active galactic core."},{name:"Aurora",aliases:["northern lights","southern lights"],hint:"Shimmering curtains near Earth's poles."},{name:"Comet",aliases:[],hint:"An icy visitor with a glowing tail."},{name:"Saturn",aliases:[],hint:"A planet famous for its rings."},{name:"Meteor",aliases:["shooting star"],hint:"A streak of light across the sky."},{name:"Moon",aliases:[],hint:"Earth's natural satellite."},{name:"Star",aliases:["stars"],hint:"A point of light in the darkness."}
- ]},
- {prompt:"Name something you might find in a kitchen.",answers:[
-  {name:"Mandoline",aliases:["mandolin slicer"],hint:"A precise slicing tool."},{name:"Mortar and pestle",aliases:["mortar","pestle"],hint:"Crushes spices by hand."},{name:"Colander",aliases:["strainer"],hint:"Drains water from pasta."},{name:"Whisk",aliases:[],hint:"Adds air to a mixture."},{name:"Measuring cup",aliases:["measuring cups"],hint:"Helps recipes stay consistent."},{name:"Spatula",aliases:[],hint:"Flips, folds, and scrapes."},{name:"Spoon",aliases:["spoons"],hint:"A familiar eating utensil."}
- ]},
- {prompt:"Name an animal that can fly.",answers:[
-  {name:"Flying fox",aliases:["fruit bat"],hint:"A large fruit-eating bat."},{name:"Albatross",aliases:[],hint:"A seabird built for long-distance gliding."},{name:"Pterosaur",aliases:["pterodactyl"],hint:"A flying reptile from prehistoric times."},{name:"Hummingbird",aliases:[],hint:"A tiny bird that can hover."},{name:"Owl",aliases:["owls"],hint:"A mostly nocturnal bird of prey."},{name:"Pigeon",aliases:["dove"],hint:"A familiar city bird."},{name:"Butterfly",aliases:["butterflies"],hint:"An insect with colorful wings."}
- ]}
+(()=>{"use strict";
+const $=s=>document.querySelector(s), DAY=86400000;
+const packs=[
+{questions:[
+["ANIMALS","Name an animal that can run faster than a human.",[["pronghorn",100,["antelope"]],["ostrich",85,[]],["greyhound",60,[]],["cheetah",30,[]],["horse",15,[]],["dog",10,[]]]],
+["GEOGRAPHY","Name a country that borders exactly one other country.",[["Monaco",100,[]],["Portugal",85,[]],["Qatar",60,[]],["Denmark",30,[]],["Canada",15,[]],["France",10,[]]]],
+["FOOD","Name a spice used in sweet dishes.",[["mahlab",100,[]],["mace",85,[]],["cardamom",60,[]],["cinnamon",30,[]],["nutmeg",15,[]],["vanilla",10,[]]]],
+["SPACE","Name something found in our solar system.",[["centaur",100,[]],["Triton",85,[]],["Ceres",60,[]],["Saturn",30,[]],["Mars",15,[]],["the Moon",10,["moon"]]]],
+["NATURE","Name a tree that produces edible nuts.",[["ginkgo",100,[]],["pistachio tree",85,["pistachio"]],["hazel",60,["hazelnut tree"]],["walnut",30,["walnut tree"]],["almond",15,["almond tree"]],["oak",10,[]]]],
+["SCIENCE","Name a material that can conduct electricity.",[["graphene",100,[]],["tungsten",85,[]],["brass",60,[]],["aluminium",30,["aluminum"]],["copper",15,[]],["silver",10,[]]]],
+["SPORTS","Name a sport played with a ball.",[["jai alai",100,[]],["sepaktakraw",85,["sepak takraw"]],["polo",60,[]],["rugby",30,[]],["basketball",15,[]],["soccer",10,["football"]]]]
+]},
+{questions:[
+["ANIMALS","Name a bird that cannot fly.",[["kakapo",100,[]],["cassowary",85,[]],["kiwi",60,[]],["emu",30,[]],["penguin",15,[]],["ostrich",10,[]]]],
+["GEOGRAPHY","Name a capital city in Africa.",[["Gitega",100,[]],["Maseru",85,[]],["Windhoek",60,[]],["Accra",30,[]],["Nairobi",15,[]],["Cairo",10,[]]]],
+["HISTORY","Name an ancient writing system.",[["Linear B",100,[]],["Ugaritic",85,[]],["Cuneiform",60,[]],["hieroglyphics",30,["hieroglyphs"]],["Latin",15,[]],["Greek",10,[]]]],
+["FOOD","Name a fermented food.",[["hákarl",100,["hakarl"]],["natto",85,[]],["tempeh",60,[]],["kimchi",30,[]],["yogurt",15,["yoghurt"]],["cheese",10,[]]]],
+["SPACE","Name a moon of a planet other than Earth.",[["Nereid",100,[]],["Enceladus",85,[]],["Europa",60,[]],["Titan",30,[]],["Phobos",15,[]],["Ganymede",10,[]]]],
+["ARTS","Name an instrument with strings.",[["nyckelharpa",100,[]],["oud",85,[]],["cello",60,[]],["harp",30,[]],["violin",15,[]],["guitar",10,[]]]],
+["NATURE","Name a type of cloud.",[["asperitas",100,[]],["noctilucent",85,[]],["lenticular",60,[]],["cumulonimbus",30,[]],["cirrus",15,[]],["cumulus",10,[]]]]
+]},
+{questions:[
+["SCIENCE","Name a chemical element that is a gas at room temperature.",[["krypton",100,[]],["xenon",85,[]],["argon",60,[]],["chlorine",30,[]],["oxygen",15,[]],["nitrogen",10,[]]]],
+["GEOGRAPHY","Name an island country.",[["Tuvalu",100,[]],["Comoros",85,[]],["Madagascar",60,[]],["Iceland",30,[]],["Japan",15,[]],["Australia",10,[]]]],
+["ANIMALS","Name an animal that uses echolocation.",[["oilbird",100,[]],["dolphin",85,[]],["bat",60,[]],["beluga whale",30,[]],["porpoise",15,[]],["orca",10,["killer whale"]]]],
+["FOOD","Name a type of pasta.",[["malloreddus",100,[]],["orecchiette",85,[]],["cavatappi",60,[]],["farfalle",30,[]],["penne",15,[]],["spaghetti",10,[]]]],
+["HISTORY","Name a historical empire.",[["Aksumite Empire",100,["aksum"]],["Sassanian Empire",85,[]],["Mughal Empire",60,[]],["Ottoman Empire",30,[]],["Roman Empire",15,[]],["British Empire",10,[]]]],
+["SPORTS","Name a sport that uses a racket.",[["real tennis",100,[]],["squash",85,[]],["badminton",60,[]],["table tennis",30,["ping pong"]],["tennis",15,[]],["racquetball",10,[]]]],
+["NATURE","Name a type of gemstone.",[["alexandrite",100,[]],["iolite",85,[]],["tourmaline",60,[]],["garnet",30,[]],["opal",15,[]],["diamond",10,[]]]]
+]}
 ];
-const DAY=86400000, epoch=Date.UTC(2026,0,1);
-const localDate=new Date(), dateKey=[localDate.getFullYear(),String(localDate.getMonth()+1).padStart(2,"0"),String(localDate.getDate()).padStart(2,"0")].join("-");
-const dayNumber=Math.max(1,Math.floor((Date.UTC(localDate.getFullYear(),localDate.getMonth(),localDate.getDate())-epoch)/DAY)+1);
-const puzzle=puzzles[(dayNumber-1)%puzzles.length], storageKey="krillion-v2";
-const $=s=>document.querySelector(s), normalized=s=>s.toLocaleLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").trim().replace(/\s+/g," ");
-let saved={};try{saved=JSON.parse(localStorage.getItem(storageKey)||"{}")||{}}catch{}
-const old=saved.daily&&saved.daily.date===dateKey?saved.daily:{date:dateKey,found:[],finished:false};
-const state={found:Array.isArray(old.found)?old.found.filter(n=>Number.isInteger(n)&&n>=0&&n<7):[],finished:Boolean(old.finished)};
-const stats={played:Number(saved.played)||0,perfect:Number(saved.perfect)||0,streak:Number(saved.streak)||0,lastDate:saved.lastDate||"",best:Number(saved.best)||0};
-$("#today").textContent=new Intl.DateTimeFormat(undefined,{month:"long",day:"numeric",year:"numeric"}).format(localDate).toUpperCase();
-$("#puzzle-id").textContent=String(dayNumber).padStart(3,"0");$("#question").textContent=puzzle.prompt;
-function persist(){try{localStorage.setItem(storageKey,JSON.stringify({daily:{date:dateKey,...state},...stats}))}catch{}}
-function message(text,type=""){const node=$("#message");node.textContent=text;node.className="message"+(type?" "+type:"")}
-function render(){
- $("#count").textContent=state.found.length;
- puzzle.answers.forEach((a,i)=>{const row=$(".answer-row:nth-child("+(i+1)+")"),found=state.found.includes(i),answer=row.querySelector(".answer");row.classList.toggle("found",found);answer.textContent=found||state.finished?a.name:"••••••••";row.querySelector(".mark").textContent=found?"✓":state.finished?"—":"○";row.setAttribute("aria-label",a.name+(found?", found":state.finished?", revealed":", hidden"))});
- $("#guess").disabled=state.finished;$("#guess-form button").disabled=state.finished;$("#give-up").disabled=state.finished;
- if(state.finished){$("#guess").placeholder="Come back tomorrow for a new dive";$("#give-up").innerHTML="Dive complete ✓"}
-}
-function finish(){if(state.finished)return;state.finished=true;stats.played+=1;if(state.found.length===7)stats.perfect+=1;if(stats.lastDate!==dateKey){const yesterday=new Date(localDate);yesterday.setDate(yesterday.getDate()-1);const y=[yesterday.getFullYear(),String(yesterday.getMonth()+1).padStart(2,"0"),String(yesterday.getDate()).padStart(2,"0")].join("-");stats.streak=stats.lastDate===y?stats.streak+1:1;stats.lastDate=dateKey}stats.best=Math.max(stats.best,state.found.length);persist();render();showResults()}
-$("#guess-form").addEventListener("submit",e=>{e.preventDefault();if(state.finished)return;const guess=normalized($("#guess").value);if(!guess)return;const index=puzzle.answers.findIndex((a,i)=>!state.found.includes(i)&&[a.name,...a.aliases].some(x=>normalized(x)===guess));if(index<0){const duplicate=puzzle.answers.some((a,i)=>state.found.includes(i)&&[a.name,...a.aliases].some(x=>normalized(x)===guess));message(duplicate?"You already found that answer. Go deeper!":"Not in the list. Try another idea.","error");$("#guess").select();return}state.found.push(index);state.found.sort((a,b)=>a-b);persist();render();message(puzzle.answers[index].hint,"success");$("#guess").value="";if(state.found.length===7){message("Perfect dive! You found all seven.","success");finish()}else $("#guess").focus()});
-$("#give-up").addEventListener("click",()=>{if(state.finished)return;if(confirm("Surface now? The remaining answers will be revealed."))finish()});
-const modal=$("#modal");function openModal(){if(modal.showModal)modal.showModal();else modal.setAttribute("open","")}
-function closeModal(){if(modal.close)modal.close();else modal.removeAttribute("open")}
-$("#help").addEventListener("click",()=>{$("#modal-kicker").textContent="THE LOWDOWN";$("#modal-title").textContent="How to play";$("#modal-body").innerHTML="<p>Each day has one question and <strong>seven accepted answers</strong>, ranked from rarest to most familiar.</p><p>Type an answer and press enter. Correct answers reveal their place in the list. Find all seven for a perfect dive.</p><p>Your progress is saved on this device. A new question rotates in every day.</p>";openModal()});
-function showResults(){$("#modal-kicker").textContent="TODAY'S DIVE";$("#modal-title").textContent="Dive complete";const pct=Math.round(state.found.length/7*100);$("#modal-body").innerHTML='<p>You found <strong>'+state.found.length+' of 7</strong> answers.</p><div class="stats-grid"><div><strong>'+state.found.length+'/7</strong><span>FOUND</span></div><div><strong>'+pct+'%</strong><span>SCORE</span></div><div><strong>'+stats.streak+'</strong><span>DAY STREAK</span></div></div><p>Come back tomorrow for another challenge.</p><button class="primary" id="share-result" type="button">Share your result ↗</button>';$("#share-result").addEventListener("click",share);openModal()}
-$("#stats").addEventListener("click",()=>{$("#modal-kicker").textContent="KEEP DIVING";$("#modal-title").textContent="Your stats";$("#modal-body").innerHTML='<div class="stats-grid"><div><strong>'+stats.played+'</strong><span>PUZZLES PLAYED</span></div><div><strong>'+stats.streak+'</strong><span>DAY STREAK</span></div><div><strong>'+stats.perfect+'</strong><span>PERFECT DIVES</span></div></div><p>Your stats are stored locally in this browser.</p>';openModal()});
-async function share(){const text="Krillion #"+dayNumber+"\n"+state.found.length+"/7 answers found\n"+(state.found.length===7?"🟩 Perfect dive!":"🌊 Still exploring…")+"\nCan you go deeper?";try{if(navigator.share)await navigator.share({title:"My Krillion dive",text});else if(navigator.clipboard){await navigator.clipboard.writeText(text);message("Result copied to clipboard!","success")}}catch{}}
-$("#close").addEventListener("click",closeModal);$("#modal-done").addEventListener("click",closeModal);modal.addEventListener("click",e=>{if(e.target===modal)closeModal()});
-if(state.finished)message(state.found.length+" of 7 found. A new dive awaits tomorrow.");render();
+const tiers=[{min:95,name:"ONE IN A KRILLION",points:100},{min:80,name:"DEEP CUT",points:85},{min:55,name:"RARE",points:60},{min:25,name:"SCHOOLER",points:30},{min:12,name:"TOO CLEVER",points:15},{min:0,name:"PLANKTON",points:10}];
+const utcNow=()=>new Date(), utcKey=d=>d.toISOString().slice(0,10), epoch=Date.UTC(2026,0,1), today=utcNow(), day=Math.floor((Date.UTC(today.getUTCFullYear(),today.getUTCMonth(),today.getUTCDate())-epoch)/DAY)+1;
+const daily=packs[(Math.max(0,day-1))%packs.length];$("#daily-number").textContent="#"+String(day).padStart(3,"0");
+let mode="daily",questions=[],round=0,score=0,answers=[],seconds=25,timer=null,finished=false;
+let log={};try{log=JSON.parse(localStorage.getItem("krillion-log")||"{}")||{}}catch{}
+const save=()=>{try{localStorage.setItem("krillion-log",JSON.stringify(log))}catch{}};
+function modal(k,t,body){$("#modal-kicker").textContent=k;$("#modal-title").textContent=t;$("#modal-content").innerHTML=body;$("#modal").showModal()}
+$("#how-btn").onclick=()=>modal("THE LOWDOWN","How to play","<p>Each dive has <strong>seven open-ended prompts</strong>. You have <strong>25 seconds</strong> to give one answer for each.</p><p>Common answers earn fewer points. Rare answers sink you deeper. A correct answer can earn 10, 15, 30, 60, 85 or 100 points.</p><p>Every point is 10 metres. A perfect dive reaches 7,000 metres. This independent demo uses a small sample answer bank and fixed sample tiers.</p>");
+$("#stats-btn").onclick=()=>modal("YOUR LOGBOOK","My Krillion",'<p><strong>'+(log.played||0)+'</strong> dives played</p><p><strong>'+(log.best||0)+'</strong> best score</p><p><strong>'+(log.streak||0)+'</strong> day streak</p><p>Your logbook is saved only in this browser.</p>');
+$("#modal-close").onclick=$("#modal-ok").onclick=()=>$("#modal").close();
+function switchScreen(id){["#home-screen","#game-screen","#result-screen"].forEach(s=>$(s).classList.toggle("hidden",s!==id))}
+function start(practice){mode=practice?"practice":"daily";questions=daily.questions.map(q=>q);if(practice)questions=questions.slice().sort(()=>Math.random()-.5);round=0;score=0;answers=[];finished=false;switchScreen("#game-screen");nextQuestion()}
+function nextQuestion(){clearInterval(timer);if(round>=7){finish();return}seconds=25;const q=questions[round];$("#category").textContent=q[0];$("#prompt").textContent=q[1];$("#answer").value="";$("#answer").disabled=false;$("#dive-btn").disabled=false;$("#timer").textContent="25";$("#timer-bar").style.width="100%";$("#round").innerHTML=(round+1)+' <small>OF 7</small>';$("#score").textContent=score;$("#depth").innerHTML=score*10+'<span>m</span>';$("#round-dots").innerHTML=Array.from({length:7},(_,i)=>'<i class="'+(i<round?"done":"")+'"></i>').join("");$("#feedback").textContent="Think beyond the obvious.";$("#feedback").className="feedback";setZone(score*10);$("#answer").focus();timer=setInterval(()=>{seconds--;$("#timer").textContent=seconds;$("#timer-bar").style.width=(seconds/25*100)+"%";if(seconds<=0){clearInterval(timer);record(null,0,"TIME");}},1000)}
+function setZone(depth){const labels=depth<200?"THE SUNLIT SHALLOWS":depth<1000?"THE TWILIGHT ZONE":depth<3800?"THE MIDNIGHT ZONE":depth<6000?"THE ABYSSAL PLAIN":"THE HADAL ZONE";$("#zone-label").textContent=labels;const scene=$("#dive-scene");scene.style.background=depth<200?"linear-gradient(180deg,#0d405e,#0a2c49)":depth<1000?"linear-gradient(180deg,#0a3551,#082641)":depth<3800?"linear-gradient(180deg,#092b46,#061b32)": "linear-gradient(180deg,#071e36,#020d1a)";scene.querySelector(".scene-glow").style.opacity=depth<200?".2":".04"}
+function normalize(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9 ]/g,"").trim().replace(/\s+/g," ")}
+function lookup(input){const q=questions[round],guess=normalize(input);if(!guess)return null;for(const entry of q[2])if([entry[0],...entry[2]].some(a=>normalize(a)===guess))return entry;return null}
+function submit(e){e.preventDefault();if(finished)return;const found=lookup($("#answer").value);if(!found){$("#feedback").textContent="Not in this demo's answer bank. Try a different answer.";$("#feedback").className="feedback bad";$("#answer").select();return}record(found[0],found[1],found[1]>=85?"DEEP":found[1]>=55?"RARE":found[1]>=25?"MID":"COMMON")}
+function record(answer,points,tier){clearInterval(timer);answers.push({prompt:questions[round][1],answer:answer||"—",points,tier});score+=points;$("#feedback").textContent=answer?("Accepted · "+tier+" · +"+points+" points"): "Time's up · no points this round";$("#feedback").className="feedback "+(answer?"good":"");$("#answer").disabled=true;$("#dive-btn").disabled=true;$("#score").textContent=score;$("#depth").innerHTML=score*10+'<span>m</span>';$("#round-dots").querySelectorAll("i")[round].classList.add("done");setZone(score*10);$("#dive-btn").textContent="DESCEND";setTimeout(()=>{$("#dive-btn").textContent="DIVE ↓";round++;nextQuestion()},answer?1450:1100)}
+$("#answer-form").addEventListener("submit",submit);$("#pass-btn").onclick=()=>{if(finished)return;record(null,0,"PASS")};$("#quit-btn").onclick=()=>{if(confirm("Surface now and end this dive?")){clearInterval(timer);finish()}}
+function finish(){clearInterval(timer);finished=true;$("#final-depth").textContent=score*10;$("#final-score").textContent=score+" / 700";$("#result-list").innerHTML=answers.map((a,i)=>'<div class="result-row"><span>'+(i+1).toString().padStart(2,"0")+'</span><span>'+escapeHtml(a.answer)+'</span><b>+'+a.points+' <small>'+a.tier+'</small></b></div>').join("");if(mode==="daily"){const key=utcKey(today);if(log.last!==key){const y=new Date(today);y.setUTCDate(y.getUTCDate()-1);log.streak=log.last===utcKey(y)?(log.streak||0)+1:1;log.last=key;log.played=(log.played||0)+1;log.best=Math.max(log.best||0,score);save()}}switchScreen("#result-screen")}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+$("#begin-btn").onclick=()=>start(false);$("#practice-btn").onclick=()=>start(true);$("#again-btn").onclick=()=>switchScreen("#home-screen");
+$("#share-btn").onclick=async()=>{const line="KRILLION · "+(mode==="daily"?"DAILY":"PRACTICE")+" DIVE\n"+score+" points · "+(score*10)+"m\n"+answers.map(a=>a.points>=85?"🟪":a.points>=55?"🟦":a.points>=25?"🟩":a.points?"🟨":"⬛").join("");try{if(navigator.share)await navigator.share({title:"My Krillion dive",text:line});else{await navigator.clipboard.writeText(line);$("#share-btn").textContent="COPIED ✓"}}catch{}};
+$("#dive-btn").addEventListener("click",e=>{if($("#dive-btn").textContent==="DESCEND")e.preventDefault()});
 })();

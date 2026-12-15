@@ -1,46 +1,26 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#101c22">
-  <meta name="description" content="A tiny daily trivia challenge. Find seven answers. How deep can you go?">
-  <title>Krillion — Daily Deep Dive</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%23101c22'/%3E%3Ctext x='50' y='70' text-anchor='middle' font-size='65' fill='%237ce0c3' font-family='sans-serif' font-weight='bold'%3EK%3C/text%3E%3C/svg%3E">
-  <link rel="stylesheet" href="./style.css">
-  <script src="./game.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071d32"><meta name="description" content="A daily rare-answer trivia dive. Seven prompts. Twenty-five seconds each.">
+<title>Krillion — The Daily Dive</title><link rel="stylesheet" href="./style.css"><script src="./game.js" defer></script>
 </head>
 <body>
-  <div class="ambient ambient-one"></div><div class="ambient ambient-two"></div>
-  <header class="topbar">
-    <a class="wordmark" href="./" aria-label="Krillion home"><span class="logo">k</span><span>krillion<span class="period">.</span></span></a>
-    <div class="top-actions"><span class="daily-tag"><i></i> DAILY CHALLENGE</span><button class="round-btn" id="help" aria-label="How to play">?</button><button class="round-btn" id="stats" aria-label="Statistics">↗</button></div>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="date-line"><span id="today"></span><b> / </b> DIVE <span id="puzzle-id"></span></div>
-      <h1>Go beyond<br><em>the obvious.</em></h1>
-      <p>Seven answers are hiding in plain sight. Find them all, from rarest to most familiar.</p>
-    </section>
-    <section class="play-panel" aria-labelledby="question">
-      <div class="panel-head"><span class="section-label"><span class="wave">〰</span> TODAY'S QUESTION</span><span class="progress-label"><strong id="count">0</strong> <span>/ 7 FOUND</span></span></div>
-      <h2 id="question">Loading today's dive…</h2>
-      <div class="input-wrap"><span class="magnify"></span><form id="guess-form"><label class="sr-only" for="guess">Your answer</label><input id="guess" maxlength="48" placeholder="What's your answer?" autocomplete="off" spellcheck="false"><button type="submit" aria-label="Submit answer">↗</button></form></div>
-      <p id="message" class="message" aria-live="polite">Trust your instincts. The unusual answers score more.</p>
-      <div class="answer-list" id="answer-list">
-        <div class="answer-row tier-1"><span class="rank">01</span><span class="tier">ONE IN A KRILLION</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-        <div class="answer-row tier-2"><span class="rank">02</span><span class="tier">ABYSSAL</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-        <div class="answer-row tier-3"><span class="rank">03</span><span class="tier">DEEP SEA</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-        <div class="answer-row tier-4"><span class="rank">04</span><span class="tier">OPEN OCEAN</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-        <div class="answer-row tier-5"><span class="rank">05</span><span class="tier">COASTAL</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-        <div class="answer-row tier-6"><span class="rank">06</span><span class="tier">SHALLOW</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-        <div class="answer-row tier-7"><span class="rank">07</span><span class="tier">SURFACE</span><span class="answer">••••••••</span><span class="mark">○</span></div>
-      </div>
-      <div class="panel-foot"><span><kbd>ENTER</kbd> submit answer</span><button id="give-up" class="give-up">Reveal the rest <span>↗</span></button></div>
-    </section>
-    <section class="below"><div><span class="feature-icon">✳</span><span><b>Think differently</b><small>Go past the first answer.</small></span></div><div><span class="feature-icon">◷</span><span><b>A fresh dive daily</b><small>Your streak starts here.</small></span></div><div><span class="feature-icon">↗</span><span><b>Challenge a friend</b><small>Share your result.</small></span></div></section>
-  </main>
-  <footer><span>KRILLION <b>·</b> A DAILY CURIOSITY GAME</span><span>Made for deep thinkers.</span></footer>
-  <dialog id="modal"><button class="close" id="close" aria-label="Close">×</button><div class="modal-eyebrow" id="modal-kicker">THE LOWDOWN</div><h2 id="modal-title">How to play</h2><div id="modal-body"></div><button class="primary" id="modal-done">Got it</button></dialog>
-</body>
-</html>
+<div class="app-shell">
+<header class="topbar"><a class="brand" href="./" aria-label="Krillion home"><span class="brand-mark">K</span><span>KRILLION</span></a><nav><button id="how-btn" class="nav-btn">HOW TO PLAY</button><button id="stats-btn" class="nav-btn">MY DIVE</button></nav></header>
+<main>
+<section id="home-screen" class="screen home-screen">
+<div class="hero-copy"><div class="eyebrow"><span class="live-dot"></span> THE DAILY DIVE</div><h1>How deep<br>can you <em>go?</em></h1><p>Seven prompts. Twenty-five seconds each.<br>Rarer answers sink deeper.</p><div class="home-actions"><button id="begin-btn" class="primary-btn">▼ &nbsp; BEGIN DESCENT &nbsp; ▼</button><button id="practice-btn" class="secondary-btn">PRACTICE DIVE ↗</button></div><div class="daily-note">DAILY DIVE <span id="daily-number">#001</span> <i>·</i> RESETS AT MIDNIGHT UTC</div></div>
+<div class="home-ocean" aria-hidden="true"><div class="sun"></div><div class="island"><span class="lighthouse"></span><span class="palm palm-a"></span><span class="palm palm-b"></span></div><div class="waterline"></div><div class="fish fish-a">◀</div><div class="fish fish-b">◀</div><div class="fish fish-c">◀</div><div class="wave-line"></div><div class="ocean-label">0 m <span>THE SURFACE</span></div></div>
+</section>
+<section id="game-screen" class="screen game-screen hidden">
+<div class="hud"><div><span class="hud-label">DEPTH</span><strong id="depth">0<span>m</span></strong></div><div class="round-hud"><span class="hud-label">PROMPT</span><strong id="round">1 <small>OF 7</small></strong><div class="round-dots" id="round-dots"></div></div><div class="score-hud"><span class="hud-label">SCORE</span><strong id="score">0</strong></div></div>
+<div class="dive-scene" id="dive-scene"><div class="scene-glow"></div><div class="scene-fish">◀</div><div class="scene-bubbles"></div><div class="scene-depth" id="zone-label">THE SUNLIT SHALLOWS</div><div class="depth-ruler"><span>0m</span><span>200m</span><span>1,000m</span><span>3,800m</span><span>7,000m</span></div></div>
+<div class="question-card"><div class="question-meta"><span id="category">NATURE</span><span id="timer" class="timer">25</span></div><div class="timer-track"><div id="timer-bar"></div></div><h2 id="prompt">Name an animal that can run faster than a human.</h2><p class="hintline">ONE ANSWER · RARER ANSWERS SINK DEEPER</p><form id="answer-form"><label class="sr-only" for="answer">Your answer</label><input id="answer" maxlength="60" placeholder="Type your answer..." autocomplete="off"><button id="dive-btn" type="submit">DIVE ↓</button></form><div class="feedback" id="feedback" aria-live="polite">Think beyond the obvious.</div><div class="game-actions"><button id="pass-btn" class="text-btn">PASS ↗</button><span>ENTER TO DIVE</span><button id="quit-btn" class="text-btn">QUIT DIVE</button></div></div>
+</section>
+<section id="result-screen" class="screen result-screen hidden"><div class="result-eyebrow">DIVE COMPLETE</div><h1>You made it<br><em>to the deep.</em></h1><div class="result-depth"><strong id="final-depth">0</strong><span>METRES</span></div><div class="result-score">FINAL SCORE <b id="final-score">0 / 700</b></div><div class="result-list" id="result-list"></div><div class="result-actions"><button id="share-btn" class="primary-btn">SHARE YOUR DIVE ↗</button><button id="again-btn" class="secondary-btn">BACK TO SURFACE</button></div><p class="local-note">This demo keeps your logbook on this device.</p></section>
+</main>
+<footer><span>KRILLION <b>·</b> THE DAILY DIVE</span><span>AN INDEPENDENT FAN-MADE GAME</span></footer>
+</div>
+<dialog id="modal"><button id="modal-close" class="modal-close">×</button><div class="modal-kicker" id="modal-kicker">THE LOWDOWN</div><h2 id="modal-title">How to play</h2><div id="modal-content"></div><button id="modal-ok" class="primary-btn modal-ok">GOT IT</button></dialog>
+</body></html>
